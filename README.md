@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="Resources/Mascot/idle-00.png" width="88" alt="">
+  <img src="Resources/AppIcon.png" width="88" alt="CodexBar app icon">
   <h1>CodexBar</h1>
   <p><strong>A Touch Bar companion for Codex CLI</strong></p>
   <p>Follow a task, check your remaining usage, and answer permission requests from your keyboard.</p>
