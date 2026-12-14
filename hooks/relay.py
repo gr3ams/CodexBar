@@ -62,8 +62,9 @@ def main():
     started_at = time.time() if name in ("SessionStart", "UserPromptSubmit") else previous.get("started_at")
     if status in ("Done", "Ready"):
         started_at = None
+    finished_at = time.time() if name == "Stop" else None
     state = {"status": status, "detail": detail, "project": project,
-             "model": model, "started_at": started_at}
+             "model": model, "started_at": started_at, "finished_at": finished_at}
     atomic_json(STATE, state)
 
     if name != "PermissionRequest":

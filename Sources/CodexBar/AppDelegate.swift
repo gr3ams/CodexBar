@@ -5,6 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var controller: TouchBarController!
     private var refreshTimer: Timer?
+    private var usageTimer: Timer?
     private let support: URL = {
         if let path = ProcessInfo.processInfo.environment["CODEXBAR_HOME"] {
             return URL(fileURLWithPath: path, isDirectory: true)
@@ -27,16 +28,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.menu = menu
         controller.show()
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refresh() }
+        refreshUsage()
+        usageTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in self?.refreshUsage() }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         refreshTimer?.invalidate()
+        usageTimer?.invalidate()
         controller.dismiss()
     }
 
     @objc private func showBar() { controller.show() }
     @objc private func hideBar() { controller.dismiss() }
     @objc private func quit() { NSApp.terminate(nil) }
+
+    private let usageQueue = DispatchQueue(label: "dev.codexbar.usage", qos: .utility)
+
+    private func refreshUsage() {
+        usageQueue.async { [weak self] in
+            let usage = CodexUsage.readLocalSessions()
+            DispatchQueue.main.async { [weak self] in self?.controller.updateUsage(usage) }
+        }
+    }
 
     private func refresh() {
         let state = (try? Data(contentsOf: support.appendingPathComponent("state.json")))
@@ -86,9 +99,11 @@ struct CodexState: Decodable {
     let project: String?
     let model: String?
     let startedAt: TimeInterval?
+    let finishedAt: TimeInterval?
     enum CodingKeys: String, CodingKey {
         case status, detail, project, model
         case startedAt = "started_at"
+        case finishedAt = "finished_at"
     }
 }
 
